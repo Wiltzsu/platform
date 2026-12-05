@@ -1,0 +1,19 @@
+# {{ ansible_managed }}
+# Catch-all for requests to the bare IP or with an unknown Host/SNI.
+# Real sites match by server_name and never reach this block.
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    listen 443 ssl{{ ' http2' if platform_nginx_catch_all_http2 else '' }} default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+
+    # Refuse the TLS handshake for unknown SNI (or none), so no certificate,
+    # and no real domain in it, is ever sent. nginx >= 1.19.4.
+    ssl_reject_handshake on;
+
+    # 444 = close the connection without a response. Still logged, so the
+    # fail2ban nginx jails keep seeing the scanners.
+    return 444;
+}

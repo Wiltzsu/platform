@@ -7,6 +7,9 @@ platform_fail2ban_nginx_enabled: true
 # Cloudflare real IP for nginx, see roles/cloudflare
 platform_cloudflare_realip_enabled: true
 
+# Catch-all nginx server (444, no certificate), see roles/nginx_catch_all
+platform_nginx_catch_all_enabled: true
+
 linux_server_utils_cron_jobs:
   - name: ubuntu-vuln-watch
     minute: "45"
