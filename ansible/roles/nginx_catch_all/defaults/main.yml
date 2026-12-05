@@ -1,0 +1,28 @@
+---
+# Catch-all nginx server for requests to the bare IP or with an unknown
+# Host/SNI. Without it nginx answers them with whichever vhost comes first,
+# which leaks a real domain in the TLS certificate and links the origin IP
+# to the sites behind Cloudflare.
+#
+# Off by default: the host needs nginx, and no other server may already be
+# default_server on the same ports (nginx -t fails on a duplicate).
+# Turn on per group in inventory/group_vars.
+#
+# First rollout: if the host has no `listen [::]:80` yet but some server
+# listens on a specific IPv6 address (e.g. `[::1]:80` for stub_status), the
+# reload can't swap that socket for the wildcard one. nginx logs
+# "bind() to [::]:80 failed (98: Address already in use)", keeps the old
+# config, and systemd still reports the reload as fine. Check with
+# `ss -ltn | grep ':80 '` and run `systemctl restart nginx` once if [::]:80
+# is missing.
+platform_nginx_catch_all_enabled: false
+
+# Ubuntu layout. The file is named so it sorts first in sites-enabled.
+platform_nginx_catch_all_name: 000-catch-all.conf
+
+# Add http2 to the IPv4 443 listen. nginx 1.24 has no `http2 on;`: http2 is a
+# listen option, shared by every server on the same address:port, and the
+# first server's options win (others get "protocol options redefined").
+# The catch-all sorts first, so set this to true on hosts whose vhosts use
+# `listen 443 ssl http2`, or they lose nothing but every reload warns.
+platform_nginx_catch_all_http2: false
