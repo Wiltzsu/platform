@@ -20,9 +20,7 @@ platform_nginx_catch_all_enabled: false
 # Ubuntu layout. The file is named so it sorts first in sites-enabled.
 platform_nginx_catch_all_name: 000-catch-all.conf
 
-# Add http2 to the IPv4 443 listen. nginx 1.24 has no `http2 on;`: http2 is a
-# listen option, shared by every server on the same address:port, and the
-# first server's options win (others get "protocol options redefined").
-# The catch-all sorts first, so set this to true on hosts whose vhosts use
-# `listen 443 ssl http2`, or they lose nothing but every reload warns.
+# nginx 1.24 sets HTTP/2 per port, not per site, and warns on reload when
+# sites on the same port disagree. The catch-all loads first, so set this
+# to true on hosts whose sites use `listen 443 ssl http2`, to match them.
 platform_nginx_catch_all_http2: false
