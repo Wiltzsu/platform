@@ -109,7 +109,7 @@ An Ansible `site-nginx` playbook is on the roadmap.
 
 ### After Certbot: guard the redirect blocks
 
-fail2ban bans IPs with an http-level `deny`, but nginx runs `return` (rewrite phase) before `deny` (access phase). A server block that only redirects (Certbot's port-80 block, a `www` → apex block) would answer banned IPs with the redirect. Make this the first line inside every such block:
+fail2ban bans IPs with an http-level `deny`, but nginx runs `return` (rewrite phase) before `deny` (access phase). A server block that only redirects (Certbot's port-80 block, a `www` → apex block) would answer banned IPs with the redirect. Make this the first line inside every such block.
 
 ```nginx
 server {
@@ -121,7 +121,7 @@ server {
 }
 ```
 
-The snippet comes from the `fail2ban` role and returns 403 to banned IPs. Then run `sudo nginx -t && sudo systemctl reload nginx`. Blocks that serve the site don't need it: `deny` covers them.
+The snippet comes from the `fail2ban` role and returns 403 to banned IPs. Then run `sudo nginx -t && sudo systemctl reload nginx`. Blocks that serve the site don't need it, because `deny` already covers them.
 
 ## GitHub Actions secrets (per app repo)
 

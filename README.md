@@ -8,7 +8,7 @@ New host or new site? Start with [docs/getting-started.md](docs/getting-started.
 
 | Path | What it does |
 | --- | --- |
-| [ansible/playbooks/bootstrap-server.yml](ansible/playbooks/bootstrap-server.yml) | Baseline for a fresh Ubuntu VPS: common packages, SSH hardening, UFW, fail2ban (SSH plus nginx probe/4xx-flood jails) and unattended upgrades. Each role is tagged, so one can be applied to a live host on its own. |
+| [ansible/playbooks/bootstrap-server.yml](ansible/playbooks/bootstrap-server.yml) | Sets up a fresh Ubuntu VPS with common packages, SSH hardening, UFW, unattended upgrades, Cloudflare real IP for nginx, a catch-all server for unknown hosts, and fail2ban with SSH, nginx probe, 4xx-flood and recidive jails. Bans for sites behind Cloudflare go into nginx instead of the firewall, because the firewall only sees Cloudflare's IPs. Each role is tagged, so one can be applied to a live host on its own. |
 | [ansible/playbooks/site-deploy-user.yml](ansible/playbooks/site-deploy-user.yml) | Restricted `deploy` user for GitHub Actions deploys: no sudo, one `restrict`ed key per app repo, root-owned `authorized_keys`. See [docs/deploy-user.md](docs/deploy-user.md). |
 | [ansible/playbooks/site-bedrock.yml](ansible/playbooks/site-bedrock.yml) | Bedrock WordPress site: nginx and PHP-FPM, MySQL database and user, site directories, first `.env` and the nginx vhost. |
 | [ansible/playbooks/site-ops.yml](ansible/playbooks/site-ops.yml) | Puts linux-server-utils on a host: restricted `utils-sync` user and read-only GitHub key, the clone, local config from examples, and cron jobs from inventory. |
