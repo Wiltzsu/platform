@@ -8,7 +8,7 @@ New host or new site? Start with [docs/getting-started.md](docs/getting-started.
 
 | Path | What it does |
 | --- | --- |
-| [ansible/playbooks/bootstrap-server.yml](ansible/playbooks/bootstrap-server.yml) | Sets up a fresh Ubuntu VPS with common packages, SSH hardening, UFW, unattended upgrades, Cloudflare real IP for nginx, a catch-all server for unknown hosts, and fail2ban with SSH, nginx probe, 4xx-flood and recidive jails. Bans for sites behind Cloudflare go into nginx instead of the firewall, because the firewall only sees Cloudflare's IPs. Each role is tagged, so one can be applied to a live host on its own. |
+| [ansible/playbooks/bootstrap-server.yml](ansible/playbooks/bootstrap-server.yml) | Sets up a fresh Ubuntu VPS with common packages, SSH hardening, UFW, unattended upgrades, Cloudflare real IP for nginx, a catch-all server for unknown hosts, cloudflared for sites served through a [Cloudflare Tunnel](docs/cloudflare-tunnel.md), and fail2ban with SSH, nginx probe, 4xx-flood and recidive jails. Bans for sites behind Cloudflare go into nginx instead of the firewall, because the firewall only sees Cloudflare's IPs. Each role is tagged, so one can be applied to a live host on its own. |
 | [ansible/playbooks/site-deploy-user.yml](ansible/playbooks/site-deploy-user.yml) | Restricted `deploy` user for GitHub Actions deploys: no sudo, one `restrict`ed key per app repo, root-owned `authorized_keys`. See [docs/deploy-user.md](docs/deploy-user.md). |
 | [ansible/playbooks/site-bedrock.yml](ansible/playbooks/site-bedrock.yml) | Bedrock WordPress site: nginx and PHP-FPM, MySQL database and user, site directories, first `.env` and the nginx vhost. |
 | [ansible/playbooks/site-ops.yml](ansible/playbooks/site-ops.yml) | Puts linux-server-utils on a host: restricted `utils-sync` user and read-only GitHub key, the clone, local config from examples, and cron jobs from inventory. |
@@ -17,7 +17,7 @@ New host or new site? Start with [docs/getting-started.md](docs/getting-started.
 | [.github/workflows](.github/workflows) | Reusable deploy workflows for Bedrock and Laravel, and the linux-server-utils sync ([docs/linux-server-utils-sync.md](docs/linux-server-utils-sync.md)). |
 | [templates/nginx-site.conf.j2](templates/nginx-site.conf.j2) | nginx vhost template for Laravel apps, copied in by hand for now (see getting started). |
 | [terraform/hetzner](terraform/hetzner/README.md) | Placeholder for provisioning Hetzner VPS hosts. Nothing to apply yet. |
-| [docs](docs) | Getting started, deploy user, utils sync, and [testing playbook changes](docs/testing-changes.md) on staging or a throwaway VPS. |
+| [docs](docs) | Getting started, deploy user, utils sync, [Cloudflare Tunnel](docs/cloudflare-tunnel.md), and [testing playbook changes](docs/testing-changes.md) on staging or a throwaway VPS. |
 
 ### Not done yet
 

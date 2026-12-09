@@ -1,0 +1,8 @@
+#!/bin/sh
+# {{ ansible_managed }}
+# Ping the Better Stack heartbeat only while cloudflared reports at least one
+# live connection to Cloudflare. When the pings stop, Better Stack alerts.
+set -eu
+. /etc/cloudflared/heartbeat.env
+curl -fsS --max-time 5 -o /dev/null "http://{{ platform_cloudflared_metrics }}/ready"
+curl -fsS --max-time 10 --retry 2 -o /dev/null "$HEARTBEAT_URL"

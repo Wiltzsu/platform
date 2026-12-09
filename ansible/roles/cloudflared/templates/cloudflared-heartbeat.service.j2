@@ -1,0 +1,8 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Ping the Better Stack heartbeat while the Cloudflare Tunnel is up
+After=cloudflared.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cloudflared-heartbeat

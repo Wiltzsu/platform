@@ -1,0 +1,15 @@
+# {{ ansible_managed }}
+# Cloudflare Tunnel. Visitors reach nginx only through this tunnel.
+tunnel: {{ platform_cloudflared_tunnel_id }}
+credentials-file: /etc/cloudflared/{{ platform_cloudflared_tunnel_id }}.json
+metrics: {{ platform_cloudflared_metrics }}
+
+ingress:
+{% for host in platform_cloudflared_hostnames %}
+  - hostname: {{ host }}
+    service: https://127.0.0.1:443
+    originRequest:
+      originServerName: {{ host }}
+      caPool: /etc/ssl/cloudflare-origin/origin_ca_rsa_root.pem
+{% endfor %}
+  - service: http_status:404
