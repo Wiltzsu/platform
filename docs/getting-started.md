@@ -32,7 +32,7 @@ ansible-galaxy collection install -r requirements.yml
 2. Set variables in `inventory/group_vars/all.yml`:
    - `platform_admin_user` — sudo user that will SSH in (must already exist on first run if not using root-only bootstrap)
    - `platform_ssh_allowed_users` — usernames allowed in `sshd_config`
-   - `platform_ufw_allow_web` — open 80/443 if this server serves HTTP(S)
+   - `platform_ufw_allow_web` — open 80/443 if this server serves HTTP(S) directly. Set it to false for a host whose sites are reached only through a Cloudflare Tunnel, and the role removes the rules.
 
 3. Run the playbook:
 

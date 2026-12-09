@@ -1,5 +1,6 @@
 # Monitoring group — observability stack (HTTP/HTTPS)
-platform_ufw_allow_web: true
+# Ports 80/443 closed: sites are reached only through the Cloudflare Tunnel (DEV-143).
+platform_ufw_allow_web: false
 
 # fail2ban nginx jails: bans happen in nginx, see roles/fail2ban
 platform_fail2ban_nginx_enabled: true

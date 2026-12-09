@@ -23,19 +23,21 @@
     src: "{{ platform_ufw_ssh_from_ip }}"
   when: platform_ufw_ssh_from_ip | default('') | length > 0
 
-- name: Allow HTTP
+# Off removes the rule too, so a host can be closed to web traffic later
+# (sites served only through a Cloudflare Tunnel, which connects outbound).
+- name: "HTTP: allow when web is on, remove the rule when it is off"
   community.general.ufw:
     rule: allow
     port: "80"
     proto: tcp
-  when: platform_ufw_allow_web | default(false)
+    delete: "{{ not (platform_ufw_allow_web | default(false)) }}"
 
-- name: Allow HTTPS
+- name: "HTTPS: allow when web is on, remove the rule when it is off"
   community.general.ufw:
     rule: allow
     port: "443"
     proto: tcp
-  when: platform_ufw_allow_web | default(false)
+    delete: "{{ not (platform_ufw_allow_web | default(false)) }}"
 
 - name: Enable UFW
   community.general.ufw:
