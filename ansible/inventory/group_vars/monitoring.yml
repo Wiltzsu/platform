@@ -18,3 +18,5 @@ linux_server_utils_cron_jobs:
     job: >-
       {{ linux_server_utils_path }}/monitoring/ubuntu-vuln-watch/scan.sh
       >>{{ linux_server_utils_path }}/monitoring/ubuntu-vuln-watch/scan.log 2>&1
+# Sites are served through a Cloudflare Tunnel (DEV-143).
+platform_cloudflare_tunnel_local_origin: true

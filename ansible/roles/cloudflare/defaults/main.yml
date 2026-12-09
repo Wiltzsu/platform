@@ -5,6 +5,11 @@
 # Turn on per group in inventory/group_vars.
 platform_cloudflare_realip_enabled: false
 
+# Sites reached through a Cloudflare Tunnel: cloudflared runs on the host and
+# connects to nginx from 127.0.0.1/::1, so loopback must be trusted for the
+# real IP as well. Turn on where cloudflared runs.
+platform_cloudflare_tunnel_local_origin: false
+
 # Cloudflare edge ranges. Kept here as the single source for nginx real IP
 # and, later, a UFW allowlist that only lets Cloudflare reach ports 80/443.
 # Source: https://www.cloudflare.com/ips/  (last checked 2026-11-25)
