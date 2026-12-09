@@ -1,0 +1,30 @@
+---
+# Cloudflare Tunnel (cloudflared) for a host whose sites are reached only
+# through the tunnel, with nginx serving Cloudflare Origin CA certificates.
+#
+# Off by default. Turn it on per group in inventory/group_vars, and put the
+# host's own values (tunnel, hostnames, certificates, heartbeat URL) in the
+# gitignored inventory/host_vars/<host>.yml. See docs/cloudflare-tunnel.md.
+platform_cloudflared_enabled: false
+
+# Tunnel UUID. The tunnel secret lives in /etc/cloudflared/<id>.json on the
+# host and never in this repo, so the role only checks that the file exists.
+platform_cloudflared_tunnel_id: ""
+
+# Hostnames routed to the local nginx. Each one goes to https://127.0.0.1:443
+# with its own SNI, and cloudflared checks the certificate nginx serves
+# against Cloudflare's Origin CA.
+platform_cloudflared_hostnames: []
+
+# Origin certificates nginx serves, by name, as <name>.pem and <name>.key in
+# /etc/ssl/cloudflare-origin. Keys are made on the host and never copied, so
+# the role checks that each pair exists, matches and chains to the Origin CA.
+platform_cloudflared_origin_certs: []
+
+# Local address of cloudflared's metrics and /ready endpoint.
+platform_cloudflared_metrics: "127.0.0.1:20241"
+
+# Better Stack heartbeat URL. When set, a timer pings it every minute while
+# the tunnel has at least one live connection, so a stopped tunnel (or host)
+# raises an alert. Keep it in host_vars, since the URL works as a password.
+platform_cloudflared_heartbeat_url: ""

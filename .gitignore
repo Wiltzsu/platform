@@ -3,6 +3,8 @@ ansible/inventory/hosts.yml
 ansible/inventory/group_vars/all.yml
 ansible/inventory/group_vars/*.local.yml
 ansible/inventory/group_vars/site_bedrock.yml
+ansible/inventory/host_vars/*
+!ansible/inventory/host_vars/example.yml
 ansible/*.retry
 
 # Terraform

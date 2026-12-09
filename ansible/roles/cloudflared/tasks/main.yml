@@ -1,0 +1,158 @@
+---
+- name: Require a tunnel and its hostnames
+  ansible.builtin.assert:
+    that:
+      - platform_cloudflared_tunnel_id | length > 0
+      - platform_cloudflared_hostnames | length > 0
+    fail_msg: >-
+      Set platform_cloudflared_tunnel_id and platform_cloudflared_hostnames in
+      inventory/host_vars/<host>.yml (see docs/cloudflare-tunnel.md).
+    quiet: true
+
+# Package repository
+
+- name: Install the Cloudflare package signing key
+  ansible.builtin.copy:
+    src: cloudflare-main.gpg
+    dest: /usr/share/keyrings/cloudflare-main.gpg
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Add the cloudflared package repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/cloudflared.list
+    content: "deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main\n"
+    owner: root
+    group: root
+    mode: "0644"
+  register: platform_cloudflared_repo
+
+- name: Install cloudflared
+  ansible.builtin.apt:
+    name: cloudflared
+    state: present
+    update_cache: "{{ platform_cloudflared_repo is changed }}"
+
+# Origin certificates
+
+- name: Create the Origin certificate directory
+  ansible.builtin.file:
+    path: /etc/ssl/cloudflare-origin
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Install the Cloudflare Origin CA root
+  ansible.builtin.copy:
+    src: origin_ca_rsa_root.pem
+    dest: /etc/ssl/cloudflare-origin/origin_ca_rsa_root.pem
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Keep Origin certificate keys readable by root only
+  ansible.builtin.file:
+    path: "/etc/ssl/cloudflare-origin/{{ item }}.key"
+    state: file
+    owner: root
+    group: root
+    mode: "0600"
+  loop: "{{ platform_cloudflared_origin_certs }}"
+
+- name: Check each Origin certificate matches its key and chains to the Origin CA
+  ansible.builtin.shell: |
+    set -eu
+    d=/etc/ssl/cloudflare-origin
+    openssl verify -CAfile "$d/origin_ca_rsa_root.pem" "$d/{{ item }}.pem" >/dev/null
+    test "$(openssl x509 -noout -pubkey -in "$d/{{ item }}.pem")" = "$(openssl pkey -pubout -in "$d/{{ item }}.key")"
+  args:
+    executable: /bin/bash
+  loop: "{{ platform_cloudflared_origin_certs }}"
+  changed_when: false
+  check_mode: false
+
+# Tunnel
+
+- name: Check the tunnel credentials file exists
+  ansible.builtin.stat:
+    path: "/etc/cloudflared/{{ platform_cloudflared_tunnel_id }}.json"
+  register: platform_cloudflared_credentials
+
+- name: Require the tunnel credentials file
+  ansible.builtin.assert:
+    that: platform_cloudflared_credentials.stat.exists
+    fail_msg: >-
+      /etc/cloudflared/{{ platform_cloudflared_tunnel_id }}.json is missing. It
+      holds the tunnel secret and is created on the host, not by this role
+      (see docs/cloudflare-tunnel.md).
+    quiet: true
+
+- name: Keep the tunnel credentials readable by root only
+  ansible.builtin.file:
+    path: "/etc/cloudflared/{{ platform_cloudflared_tunnel_id }}.json"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Write the tunnel config
+  ansible.builtin.template:
+    src: config.yml.j2
+    dest: /etc/cloudflared/config.yml
+    owner: root
+    group: root
+    mode: "0644"
+    validate: cloudflared --config %s tunnel ingress validate
+  notify: Restart cloudflared
+
+- name: Write the cloudflared service
+  ansible.builtin.template:
+    src: cloudflared.service.j2
+    dest: /etc/systemd/system/cloudflared.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart cloudflared
+
+- name: Enable and start cloudflared
+  ansible.builtin.systemd:
+    name: cloudflared
+    enabled: true
+    state: started
+    daemon_reload: true
+
+# Heartbeat
+
+- name: Store the heartbeat URL
+  ansible.builtin.copy:
+    dest: /etc/cloudflared/heartbeat.env
+    content: "HEARTBEAT_URL={{ platform_cloudflared_heartbeat_url }}\n"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  when: platform_cloudflared_heartbeat_url | length > 0
+
+- name: Install the heartbeat script and timer
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "{{ item.mode }}"
+  loop:
+    - { src: cloudflared-heartbeat.sh.j2, dest: /usr/local/sbin/cloudflared-heartbeat, mode: "0755" }
+    - { src: cloudflared-heartbeat.service.j2, dest: /etc/systemd/system/cloudflared-heartbeat.service, mode: "0644" }
+    - { src: cloudflared-heartbeat.timer.j2, dest: /etc/systemd/system/cloudflared-heartbeat.timer, mode: "0644" }
+  loop_control:
+    label: "{{ item.dest }}"
+  when: platform_cloudflared_heartbeat_url | length > 0
+
+- name: Enable the heartbeat timer
+  ansible.builtin.systemd:
+    name: cloudflared-heartbeat.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: platform_cloudflared_heartbeat_url | length > 0

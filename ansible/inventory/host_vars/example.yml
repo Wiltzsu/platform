@@ -1,0 +1,14 @@
+# Copy to host_vars/<inventory host name>.yml (gitignored) and fill in.
+# See docs/cloudflare-tunnel.md.
+platform_cloudflared_tunnel_id: "00000000-0000-0000-0000-000000000000"
+
+platform_cloudflared_hostnames:
+  - example.com
+  - www.example.com
+
+# <name>.pem and <name>.key in /etc/ssl/cloudflare-origin
+platform_cloudflared_origin_certs:
+  - example.com
+
+# Better Stack heartbeat URL. Leave empty for no heartbeat.
+platform_cloudflared_heartbeat_url: ""

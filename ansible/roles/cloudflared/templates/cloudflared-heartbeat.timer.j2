@@ -1,0 +1,11 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Ping the Better Stack heartbeat every minute while the Cloudflare Tunnel is up
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
