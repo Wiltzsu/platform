@@ -31,13 +31,30 @@
   when: platform_fail2ban_nginx_enabled
   notify: Restart fail2ban
 
-- name: Create nginx ban directory
+- name: Create nginx ban directories
   ansible.builtin.file:
-    path: /etc/nginx/f2b
+    path: "{{ item }}"
     state: directory
     owner: root
     group: root
     mode: "0755"
+  loop:
+    - /etc/nginx/f2b
+    - /etc/nginx/f2b-geo
+  when: platform_fail2ban_nginx_enabled
+
+# geo's own `include` does not expand globs, so conf.d/fail2ban.conf names
+# each jail's map file, and the file must exist before nginx reads it.
+# force: false leaves the bans fail2ban has written alone.
+- name: Create an empty geo ban file per nginx-deny jail
+  ansible.builtin.copy:
+    dest: "/etc/nginx/f2b-geo/{{ item }}.map"
+    content: ""
+    force: false
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ platform_fail2ban_nginx_deny_jails }}"
   when: platform_fail2ban_nginx_enabled
 
 # An empty glob is valid nginx config, so this is safe before any bans.
@@ -48,11 +65,39 @@
       # Managed by Ansible (platform/roles/fail2ban)
       # One `deny <ip>;` file per fail2ban jail, written by action nginx-deny.
       include /etc/nginx/f2b/*.conf;
+
+      # The same bans as a variable, for snippets/f2b-guard.conf (DEV-220).
+      # geo reads $remote_addr after realip, so it sees the real client IP.
+      # An IP banned by two jails logs a harmless "duplicate network" warning.
+      geo $f2b_banned {
+          default 0;
+      {% for jail in platform_fail2ban_nginx_deny_jails %}
+          include /etc/nginx/f2b-geo/{{ jail }}.map;
+      {% endfor %}
+      }
     owner: root
     group: root
     mode: "0644"
   when: platform_fail2ban_nginx_enabled
   notify: Reload nginx
+
+# `return` runs before `deny` (rewrite phase vs access phase), so a server
+# block that only redirects answers banned IPs with the redirect. Include
+# this as the first line of such blocks:  include snippets/f2b-guard.conf;
+- name: Deploy f2b-guard snippet for redirect-only server blocks
+  ansible.builtin.copy:
+    dest: /etc/nginx/snippets/f2b-guard.conf
+    content: |
+      # Managed by Ansible (platform/roles/fail2ban)
+      # First line of redirect-only server blocks: banned IPs get 403, not
+      # the redirect. See conf.d/fail2ban.conf and action.d/nginx-deny.conf.
+      if ($f2b_banned) {
+          return 403;
+      }
+    owner: root
+    group: root
+    mode: "0644"
+  when: platform_fail2ban_nginx_enabled
 
 - name: Deploy fail2ban jail.local
   ansible.builtin.template:

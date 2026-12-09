@@ -65,8 +65,9 @@ Order matters:
 
 2. Copy `templates/nginx-site.conf.j2` to `/etc/nginx/sites-available/myapp.conf`
 3. `sudo ln -s ... sites-enabled/` and `sudo certbot --nginx -d myapp.example.com`
-4. Wire app repo to `reusable-deploy-laravel.yml` or add a custom workflow
-5. Add [GitHub Actions deploy key secrets](#set-up-a-github-actions-deploy-key) to the app repo
+4. Add the fail2ban guard to the redirect blocks Certbot just wrote (see [After Certbot](#after-certbot-guard-the-redirect-blocks))
+5. Wire app repo to `reusable-deploy-laravel.yml` or add a custom workflow
+6. Add [GitHub Actions deploy key secrets](#set-up-a-github-actions-deploy-key) to the app repo
 
 An Ansible `site-nginx` playbook is on the roadmap.
 
@@ -102,9 +103,25 @@ An Ansible `site-nginx` playbook is on the roadmap.
          USER: ${{ secrets.USER }}
    ```
 
-4. After first deploy + DB import: `wp search-replace` with `--path=web/wp`, then `sudo certbot --nginx -d example.com -d www.example.com`.
+4. After first deploy + DB import: `wp search-replace` with `--path=web/wp`, then `sudo certbot --nginx -d example.com -d www.example.com`, then [guard the redirect blocks](#after-certbot-guard-the-redirect-blocks).
 
 `bedrock_domain` must match the domain you registered. The folder name on disk (e.g. `/var/www/example`) can differ — optional symlink for nginx: `ln -s /var/www/example /var/www/example.com`.
+
+### After Certbot: guard the redirect blocks
+
+fail2ban bans IPs with an http-level `deny`, but nginx runs `return` (rewrite phase) before `deny` (access phase). A server block that only redirects (Certbot's port-80 block, a `www` → apex block) would answer banned IPs with the redirect. Make this the first line inside every such block:
+
+```nginx
+server {
+    include snippets/f2b-guard.conf;
+    if ($host = example.com) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+    ...
+}
+```
+
+The snippet comes from the `fail2ban` role and returns 403 to banned IPs. Then run `sudo nginx -t && sudo systemctl reload nginx`. Blocks that serve the site don't need it: `deny` covers them.
 
 ## GitHub Actions secrets (per app repo)
 

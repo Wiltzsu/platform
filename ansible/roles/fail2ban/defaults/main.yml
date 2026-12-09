@@ -12,6 +12,12 @@ platform_fail2ban_sshd_findtime: 10m
 # Requires nginx to log the real client IP (cloudflare-realip.conf).
 platform_fail2ban_nginx_enabled: false
 platform_fail2ban_nginx_access_log: /var/log/nginx/access.log
+# Jails that use action nginx-deny. Each gets a geo map file that
+# conf.d/fail2ban.conf includes by name (geo's include takes no globs).
+platform_fail2ban_nginx_deny_jails:
+  - nginx-probe
+  - nginx-4xx-flood
+  - recidive
 
 # Known-bad paths (.env, .git, root wp-login.php, batch/v1, ...)
 platform_fail2ban_nginx_probe_maxretry: 3
