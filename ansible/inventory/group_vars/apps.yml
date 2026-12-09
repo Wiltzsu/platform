@@ -1,5 +1,6 @@
 # Apps group — public sites
-platform_ufw_allow_web: true
+# Ports 80/443 closed: sites are reached only through the Cloudflare Tunnel (DEV-143).
+platform_ufw_allow_web: false
 
 # fail2ban nginx jails: bans happen in nginx, see roles/fail2ban
 platform_fail2ban_nginx_enabled: true
@@ -19,3 +20,5 @@ linux_server_utils_cron_jobs:
     job: >-
       {{ linux_server_utils_path }}/monitoring/ubuntu-vuln-watch/scan.sh
       >>{{ linux_server_utils_path }}/monitoring/ubuntu-vuln-watch/scan.log 2>&1
+# Sites are served through a Cloudflare Tunnel (DEV-143).
+platform_cloudflare_tunnel_local_origin: true
