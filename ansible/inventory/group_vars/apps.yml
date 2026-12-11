@@ -20,6 +20,11 @@ linux_server_utils_cron_jobs:
     job: >-
       {{ linux_server_utils_path }}/monitoring/ubuntu-vuln-watch/scan.sh
       >>{{ linux_server_utils_path }}/monitoring/ubuntu-vuln-watch/scan.log 2>&1
+  - name: server-resources
+    minute: "2-59/5"
+    user: root
+    job: >-
+      /bin/bash {{ linux_server_utils_path }}/monitoring/server-monitoring/server-resources.sh
 # Sites are served through a Cloudflare Tunnel (DEV-143).
 platform_cloudflare_tunnel_local_origin: true
 
