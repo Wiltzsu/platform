@@ -29,3 +29,9 @@ linux_server_utils_packages:
   - python3
 
 linux_server_utils_cron_jobs: []
+
+# Root cron lines that point at these paths are removed. They come from
+# hand-made installs that the cron jobs above replace.
+linux_server_utils_legacy_root_cron_paths:
+  - "/home/{{ linux_server_utils_legacy_user }}/scripts/ubuntu-vuln-watch"
+  - /root/monitor.sh

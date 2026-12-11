@@ -229,19 +229,21 @@
     state: absent
 
 - name: Remove legacy root cron entries for old script paths
+  # Old hand-made lines have no Ansible name, so match them by path instead.
   ansible.builtin.shell: |
     set -euo pipefail
-    legacy='/home/{{ linux_server_utils_legacy_user }}/scripts/ubuntu-vuln-watch'
-    if ! crontab -l 2>/dev/null | grep -q "$legacy"; then
+    legacy='{{ item }}'
+    if ! crontab -l 2>/dev/null | grep -qF "$legacy"; then
       exit 0
     fi
     tmp="$(mktemp)"
-    crontab -l | grep -v "$legacy" >"$tmp"
+    crontab -l | grep -vF "$legacy" >"$tmp"
     crontab "$tmp"
     rm -f "$tmp"
     echo changed
   args:
     executable: /bin/bash
   become: true
+  loop: "{{ linux_server_utils_legacy_root_cron_paths }}"
   register: legacy_root_cron
   changed_when: legacy_root_cron.stdout is search('changed')
