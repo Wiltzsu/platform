@@ -52,3 +52,14 @@ If the `SSH_KEY` secret leaks, the holder can only make the servers pull what is
 Push to `master` on linux-server-utils (under monitored paths) → workflow SSHs to each host as `utils-sync` → the server runs `/usr/local/bin/sync-linux-server-utils` (`git fetch` + `reset --hard origin/master`).
 
 Cron and new dependencies: change the `linux_server_utils` role or `group_vars`, then re-run `site-ops.yml`.
+
+## Cron jobs
+
+Root cron jobs come from `linux_server_utils_cron_jobs` in `group_vars/<group>.yml`. Each one runs a script from the synced clone, so a push to linux-server-utils updates the script and Ansible only owns the cron line (`#Ansible: <name>`).
+
+| Job | Schedule | Script |
+|---|---|---|
+| `ubuntu-vuln-watch` | daily, morning | `monitoring/ubuntu-vuln-watch/scan.sh` |
+| `server-resources` | every 5 min, off the full minute (`2-59/5`) | `monitoring/server-monitoring/server-resources.sh` (load, disk and RAM alert mail) |
+
+Hand-made root cron lines from older installs have no Ansible name, so the role removes them by path: every line that contains an entry of `linux_server_utils_legacy_root_cron_paths` (role defaults) is deleted. Add a path there when a cron job above replaces a manual one.
