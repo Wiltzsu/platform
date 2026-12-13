@@ -36,3 +36,10 @@ platform_mysql_bind_localhost: true
 #     key: "ssh-ed25519 AAAA... deploy-example-app"
 # deploy_user_site_paths:
 #   - /var/www/example-app
+
+# Ubuntu Pro token for hosts in groups with unattended_upgrades_ubuntu_pro_attach: true.
+# Add it encrypted, see docs/getting-started.md ("Ubuntu Pro"):
+#   ansible-vault encrypt_string --ask-vault-pass --stdin-name vault_ubuntu_pro_token >> inventory/group_vars/all.yml
+# vault_ubuntu_pro_token: !vault |
+#   $ANSIBLE_VAULT;1.1;AES256
+#   ...

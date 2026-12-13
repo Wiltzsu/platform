@@ -1,0 +1,19 @@
+---
+# Ubuntu Pro (ESM): security fixes for universe packages (esm-apps) and
+# longer support for main (esm-infra). unattended-upgrades already allows the
+# ESM origins, so once Pro is attached the fixes install automatically.
+#
+# Off by default: the free personal token covers only 5 machines, so turn it
+# on per group (see inventory/group_vars/apps.yml) rather than for all hosts.
+unattended_upgrades_ubuntu_pro_attach: false
+
+# Keep the real token encrypted in inventory/group_vars/all.yml as
+# vault_ubuntu_pro_token (ansible-vault encrypt_string, see
+# docs/getting-started.md, "Ubuntu Pro"). It is only decrypted on a run that
+# attaches, so other runs don't need --ask-vault-pass.
+unattended_upgrades_ubuntu_pro_token: "{{ vault_ubuntu_pro_token | default('') | trim }}"
+
+# Services to enable after attaching. Livepatch is left out on purpose.
+unattended_upgrades_ubuntu_pro_services:
+  - esm-infra
+  - esm-apps
