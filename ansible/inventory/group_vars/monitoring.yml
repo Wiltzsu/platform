@@ -11,6 +11,9 @@ platform_cloudflare_realip_enabled: true
 # Catch-all nginx server (444, no certificate), see roles/nginx_catch_all
 platform_nginx_catch_all_enabled: true
 
+# Ubuntu Pro (ESM) security fixes, token from the vault, see roles/unattended_upgrades
+unattended_upgrades_ubuntu_pro_attach: true
+
 linux_server_utils_cron_jobs:
   - name: ubuntu-vuln-watch
     minute: "45"

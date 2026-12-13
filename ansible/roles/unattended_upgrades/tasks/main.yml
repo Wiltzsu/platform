@@ -35,3 +35,58 @@
     name: unattended-upgrades
     enabled: true
     state: started
+
+# --- Ubuntu Pro ------------------------------------------------------------
+
+- name: Read Ubuntu Pro status
+  ansible.builtin.command: pro status --format json
+  register: unattended_upgrades_pro_status
+  changed_when: false
+  check_mode: false
+  when: unattended_upgrades_ubuntu_pro_attach
+
+- name: Require an Ubuntu Pro token before attaching
+  ansible.builtin.assert:
+    that:
+      - unattended_upgrades_ubuntu_pro_token | length > 0
+    fail_msg: >-
+      unattended_upgrades_ubuntu_pro_attach is true but no token is set. Add
+      vault_ubuntu_pro_token to inventory/group_vars/all.yml with
+      ansible-vault encrypt_string, then run again with --ask-vault-pass.
+    quiet: true
+  when:
+    - unattended_upgrades_ubuntu_pro_attach
+    - not (unattended_upgrades_pro_status.stdout | from_json).attached
+
+- name: Attach Ubuntu Pro
+  # --no-auto-enable: turn on only the services listed in defaults, below.
+  ansible.builtin.command:
+    argv:
+      - pro
+      - attach
+      - "{{ unattended_upgrades_ubuntu_pro_token }}"
+      - --no-auto-enable
+  no_log: true
+  changed_when: true
+  when:
+    - unattended_upgrades_ubuntu_pro_attach
+    - not (unattended_upgrades_pro_status.stdout | from_json).attached
+
+- name: Read Ubuntu Pro services after attaching
+  ansible.builtin.command: pro status --format json
+  register: unattended_upgrades_pro_services
+  changed_when: false
+  check_mode: false
+  when: unattended_upgrades_ubuntu_pro_attach
+
+- name: Enable Ubuntu Pro services
+  ansible.builtin.command:
+    argv: [pro, enable, "{{ item }}", --assume-yes]
+  loop: "{{ unattended_upgrades_ubuntu_pro_services }}"
+  changed_when: true
+  when:
+    - unattended_upgrades_ubuntu_pro_attach
+    - (unattended_upgrades_pro_services.stdout | from_json).attached
+    - >-
+      item not in ((unattended_upgrades_pro_services.stdout | from_json).services
+      | selectattr('status', 'equalto', 'enabled') | map(attribute='name') | list)

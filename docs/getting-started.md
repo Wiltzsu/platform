@@ -43,6 +43,31 @@ ansible-galaxy collection install -r requirements.yml
 
 4. Test SSH in a **new terminal** before closing your current session.
 
+## Ubuntu Pro (optional)
+
+Ubuntu Pro adds security fixes for universe packages (esm-apps) that plain Ubuntu doesn't get. The free personal token covers 5 machines, so the `unattended_upgrades` role attaches it only for groups that set `unattended_upgrades_ubuntu_pro_attach: true` (see `inventory/group_vars/apps.yml`). Once attached, unattended-upgrades installs the ESM fixes automatically.
+
+1. Copy the token from <https://ubuntu.com/pro/dashboard>.
+2. Add it to `inventory/group_vars/all.yml` as an encrypted value. `ansible-vault` asks for a new vault password; then paste the token and press Ctrl-D twice:
+
+   ```bash
+   cd ansible
+   ansible-vault encrypt_string --ask-vault-pass --stdin-name vault_ubuntu_pro_token >> inventory/group_vars/all.yml
+   ```
+
+   Don't use a separate `group_vars/all/` directory for it: when that directory exists, Ansible stops reading `all.yml`.
+
+3. Attach (dry run first):
+
+   ```bash
+   ansible-playbook playbooks/bootstrap-server.yml -l apps,monitoring --tags unattended_upgrades --ask-vault-pass --check
+   ansible-playbook playbooks/bootstrap-server.yml -l apps,monitoring --tags unattended_upgrades --ask-vault-pass
+   ```
+
+4. Check on a host: `pro status` should list esm-apps and esm-infra as enabled.
+
+The token is only decrypted on a run that attaches, so other playbook runs don't need `--ask-vault-pass`.
+
 ## Creating the admin user (before bootstrap)
 
 On a brand-new VPS, create your admin user first (from `linux-server-utils` or manually), copy your SSH key to your laptop, then run bootstrap with that user in `platform_ssh_allowed_users`.
