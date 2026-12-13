@@ -11,7 +11,7 @@ unattended_upgrades_ubuntu_pro_attach: false
 # vault_ubuntu_pro_token (ansible-vault encrypt_string, see
 # docs/getting-started.md, "Ubuntu Pro"). It is only decrypted on a run that
 # attaches, so other runs don't need --ask-vault-pass.
-unattended_upgrades_ubuntu_pro_token: "{{ vault_ubuntu_pro_token | default('') }}"
+unattended_upgrades_ubuntu_pro_token: "{{ vault_ubuntu_pro_token | default('') | trim }}"
 
 # Services to enable after attaching. Livepatch is left out on purpose.
 unattended_upgrades_ubuntu_pro_services:
