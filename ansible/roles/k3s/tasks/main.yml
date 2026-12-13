@@ -1,0 +1,23 @@
+---
+- name: Require the k3s settings
+  ansible.builtin.assert:
+    that:
+      - platform_k3s_token | length > 0
+      - platform_k3s_node_ip | length > 0
+    fail_msg: "Set platform_k3s_token (group_vars/k3s_servers.yml) and platform_k3s_node_ip (per host)."
+
+- name: k3s config directory
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: k3s config
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: /etc/rancher/k3s/config.yaml
+    owner: root
+    group: root
+    mode: "0600"

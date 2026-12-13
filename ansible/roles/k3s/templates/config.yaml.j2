@@ -1,0 +1,10 @@
+# Managed by Ansible (platform k3s role). Local edits are overwritten.
+# k3s reads this at startup: each key is a CLI flag without the leading --.
+{% if inventory_hostname == groups['k3s_servers'][0] %}
+cluster-init: true
+{% else %}
+server: "https://{{ hostvars[groups['k3s_servers'][0]]['platform_k3s_node_ip'] }}:6443"
+{% endif %}
+token: "{{ platform_k3s_token }}"
+node-ip: "{{ platform_k3s_node_ip }}"
+write-kubeconfig-mode: "0600"

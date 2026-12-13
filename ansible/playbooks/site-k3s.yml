@@ -1,0 +1,21 @@
+---
+# k3s cluster on the hosts in the k3s_servers group. The first host starts
+# the cluster with embedded etcd, the others join it as servers.
+#
+# Usage:
+#   ansible-playbook -i inventory/hosts.yml playbooks/site-k3s.yml --check
+#   ansible-playbook -i inventory/hosts.yml playbooks/site-k3s.yml
+
+- name: k3s cluster
+  hosts: k3s_servers
+  gather_facts: true
+
+  pre_tasks:
+    - name: Require Ubuntu
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['os_family'] == "Debian"
+        fail_msg: "This playbook targets Ubuntu/Debian only."
+
+  roles:
+    - { role: k3s, tags: [k3s] }
