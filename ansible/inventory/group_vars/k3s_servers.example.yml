@@ -1,0 +1,4 @@
+---
+# Copy to k3s_servers.yml (gitignored) and set a real value.
+# Generate one with: openssl rand -hex 32
+platform_k3s_token: "change-me"
