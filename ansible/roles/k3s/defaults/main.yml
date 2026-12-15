@@ -12,3 +12,7 @@ platform_k3s_node_ip: ""
 # Shared secret that nodes use to join the cluster. Every node needs the same
 # value. Set it in inventory/group_vars/k3s_servers.yml (gitignored), never here.
 platform_k3s_token: ""
+
+# Where the kubeconfig is saved on the machine running Ansible.
+# Use it with: export KUBECONFIG=<this path>
+platform_k3s_kubeconfig_dest: "{{ lookup('env', 'HOME') }}/.kube/k3s.yaml"
