@@ -21,6 +21,7 @@
     owner: root
     group: root
     mode: "0600"
+  notify: Restart k3s
 
 - name: Download the k3s install script, from the same release as the binary
   ansible.builtin.get_url:

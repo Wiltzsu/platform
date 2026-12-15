@@ -1,0 +1,8 @@
+---
+# Restart one node at a time. etcd needs 2 of 3 members up, so restarting
+# all three at once would stop the cluster until they come back.
+- name: Restart k3s
+  ansible.builtin.systemd:
+    name: k3s
+    state: restarted
+  throttle: 1
