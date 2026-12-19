@@ -23,21 +23,32 @@
     mode: "0600"
   notify: Restart k3s
 
+- name: Check which k3s version is installed
+  ansible.builtin.command: /usr/local/bin/k3s --version
+  register: platform_k3s_installed
+  changed_when: false
+  # On a fresh server the binary doesn't exist yet, and that's fine.
+  failed_when: false
+  check_mode: false
+
 - name: Download the k3s install script, from the same release as the binary
   ansible.builtin.get_url:
     url: "https://raw.githubusercontent.com/k3s-io/k3s/{{ platform_k3s_version }}/install.sh"
     dest: /usr/local/bin/k3s-install.sh
+    # Without force, an upgrade would keep the old version's script.
+    force: true
     owner: root
     group: root
     mode: "0755"
 
 - name: Install k3s on the first server (starts the cluster)
   ansible.builtin.command: /usr/local/bin/k3s-install.sh
-  args:
-    creates: /usr/local/bin/k3s
   environment:
     INSTALL_K3S_VERSION: "{{ platform_k3s_version }}"
-  when: inventory_hostname == groups['k3s_servers'][0]
+  changed_when: true
+  when:
+    - inventory_hostname == groups['k3s_servers'][0]
+    - platform_k3s_version not in platform_k3s_installed.stdout | default('')
 
 - name: Wait until the first server's API answers
   ansible.builtin.wait_for:
@@ -49,11 +60,12 @@
 
 - name: Install k3s on the other servers (join the cluster)
   ansible.builtin.command: /usr/local/bin/k3s-install.sh
-  args:
-    creates: /usr/local/bin/k3s
   environment:
     INSTALL_K3S_VERSION: "{{ platform_k3s_version }}"
-  when: inventory_hostname != groups['k3s_servers'][0]
+  changed_when: true
+  when:
+    - inventory_hostname != groups['k3s_servers'][0]
+    - platform_k3s_version not in platform_k3s_installed.stdout | default('')
   throttle: 1
 
 - name: Wait until every server is Ready

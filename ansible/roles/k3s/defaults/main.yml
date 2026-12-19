@@ -2,7 +2,7 @@
 # k3s release to install, from https://github.com/k3s-io/k3s/releases.
 # Pinned so every node runs the same version and an upgrade only happens when
 # this value is changed on purpose.
-platform_k3s_version: "v1.37.3+k3s1"
+platform_k3s_version: "v1.37.4+k3s1"
 
 # Address this node uses inside the cluster. Set it per host in the inventory.
 # Without it k3s guesses, and on a host with more than one network it can pick
