@@ -14,6 +14,9 @@ platform_nginx_catch_all_enabled: true
 # Ubuntu Pro (ESM) security fixes, token from the vault, see roles/unattended_upgrades
 unattended_upgrades_ubuntu_pro_attach: true
 
+# PHP from packages.sury.org with automatic updates, see roles/php_repo
+platform_php_repo_enabled: true
+
 linux_server_utils_cron_jobs:
   - name: ubuntu-vuln-watch
     minute: "45"

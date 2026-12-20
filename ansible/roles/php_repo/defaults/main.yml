@@ -1,0 +1,5 @@
+---
+# Let unattended-upgrades install PHP updates from packages.sury.org.
+# The repository has no separate security suite, so this covers every update
+# within the installed PHP versions, not only security fixes.
+platform_php_repo_auto_upgrade: true
