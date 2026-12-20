@@ -1,0 +1,42 @@
+---
+# PHP packages from packages.sury.org. Ubuntu's own PHP stays on one version,
+# and the Launchpad PPA of the same maintainer is deprecated.
+
+- name: Install the sury.org signing key
+  ansible.builtin.copy:
+    src: debsuryorg-archive-keyring.gpg
+    dest: /usr/share/keyrings/debsuryorg-archive-keyring.gpg
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Add the PHP package repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/php-sury.list
+    content: >
+      deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg]
+      https://packages.sury.org/php/ {{ ansible_facts['distribution_release'] }} main
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Update the package lists
+
+# A separate file, because 50unattended-upgrades belongs to the package. apt
+# merges the lists, so this adds to Ubuntu's origins instead of replacing them.
+# PHP-FPM needs no restart hook: its package restarts it on upgrade.
+- name: Allow unattended-upgrades to install PHP updates
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/52unattended-upgrades-php
+    content: |
+      // Managed by Ansible (platform php_repo role). Local edits are overwritten.
+      Unattended-Upgrade::Allowed-Origins:: "deb.sury.org:${distro_codename}";
+    owner: root
+    group: root
+    mode: "0644"
+  when: platform_php_repo_auto_upgrade
+
+- name: Remove the PHP origin when automatic PHP updates are off
+  ansible.builtin.file:
+    path: /etc/apt/apt.conf.d/52unattended-upgrades-php
+    state: absent
+  when: not platform_php_repo_auto_upgrade

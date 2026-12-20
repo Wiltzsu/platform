@@ -33,6 +33,7 @@
     - { role: nginx_catch_all, tags: [nginx_catch_all], when: platform_nginx_catch_all_enabled }
     - { role: fail2ban, tags: [fail2ban] }
     - { role: unattended_upgrades, tags: [unattended_upgrades] }
+    - { role: php_repo, tags: [php_repo], when: platform_php_repo_enabled | default(false) }
 
   post_tasks:
     - name: Remind operator to test SSH in a new session
