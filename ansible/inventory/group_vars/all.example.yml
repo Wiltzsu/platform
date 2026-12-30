@@ -14,6 +14,8 @@ platform_ssh_allowed_users:
 platform_ufw_allow_web: true
 
 # UFW: restrict SSH to a single IP (optional — leave empty to allow OpenSSH globally)
+# Removes the open OpenSSH rule, so a wrong IP locks you out: have the provider's
+# web console ready. Also blocks GitHub Actions deploys, which come from other IPs.
 # platform_ufw_ssh_from_ip: "203.0.113.50"
 
 # fail2ban SSH jail
