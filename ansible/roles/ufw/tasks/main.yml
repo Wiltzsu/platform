@@ -9,12 +9,7 @@
   loop_control:
     label: "{{ item.direction }}: {{ item.policy }}"
 
-- name: Allow OpenSSH
-  community.general.ufw:
-    rule: allow
-    name: OpenSSH
-  when: platform_ufw_ssh_from_ip | default('') | length == 0
-
+# Runs before the open rule is removed below, so SSH is never without a rule.
 - name: Allow SSH from specific IP
   community.general.ufw:
     rule: allow
@@ -22,6 +17,13 @@
     proto: tcp
     src: "{{ platform_ufw_ssh_from_ip }}"
   when: platform_ufw_ssh_from_ip | default('') | length > 0
+
+# ufw rules add up, so the open rule has to go or the restriction does nothing.
+- name: "OpenSSH: allow from anywhere, remove the rule when SSH is limited to one IP"
+  community.general.ufw:
+    rule: allow
+    name: OpenSSH
+    delete: "{{ platform_ufw_ssh_from_ip | default('') | length > 0 }}"
 
 # Off removes the rule too, so a host can be closed to web traffic later
 # (sites served only through a Cloudflare Tunnel, which connects outbound).
