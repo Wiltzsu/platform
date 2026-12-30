@@ -32,14 +32,14 @@
     rule: allow
     port: "80"
     proto: tcp
-    delete: "{{ not (platform_ufw_allow_web | default(false)) }}"
+    delete: "{{ not (platform_ufw_allow_web | default(false) | bool) }}"
 
 - name: "HTTPS: allow when web is on, remove the rule when it is off"
   community.general.ufw:
     rule: allow
     port: "443"
     proto: tcp
-    delete: "{{ not (platform_ufw_allow_web | default(false)) }}"
+    delete: "{{ not (platform_ufw_allow_web | default(false) | bool) }}"
 
 - name: Enable UFW
   community.general.ufw:
